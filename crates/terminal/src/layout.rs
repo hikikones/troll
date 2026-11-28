@@ -672,10 +672,9 @@ pub struct Size {
 
 impl Size {
     pub const ZERO: Self = Self::all(0);
-    pub const TINY: Self = Self::new(40, 6);
-    pub const SMALL: Self = Self::new(56, 12);
-    pub const MEDIUM: Self = Self::new(80, 18);
-    pub const LARGE: Self = Self::new(96, 24);
+    pub const SMALL: Self = Self::new(48, 8);
+    pub const MEDIUM: Self = Self::new(64, 16);
+    pub const LARGE: Self = Self::new(80, 24);
 
     pub const fn new(cols: u16, rows: u16) -> Self {
         Self { cols, rows }

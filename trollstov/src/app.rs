@@ -635,15 +635,17 @@ fn render_app(
             **shortcuts_area = Rect::ZERO;
         }
         ScreenHeight::Normal => {
-            let (top, body, bottom) = area.split_ends(1, 1);
+            let (top, body, bottom) = area.split_ends(1, 2);
 
             render_navigation(top, &mut frame, colors, **current_page);
 
             **page_area = body.inner(Margin::all(1));
-            **shortcuts_area = bottom;
+            **shortcuts_area = bottom.top_edge();
+
+            render_app_shortcuts(bottom.bottom_edge(), &mut frame, colors, &logs);
         }
         ScreenHeight::Tall => {
-            let (top, body, mut bottom) = area.split_ends(1, 7);
+            let (top, body, mut bottom) = area.split_ends(1, 6);
 
             render_navigation(top, &mut frame, colors, **current_page);
 
@@ -656,20 +658,12 @@ fn render_app(
                 title_area,
                 status_area,
                 play_shortcuts_area,
-                _,
                 app_shortcuts_area,
             ] = bottom.split_lines();
 
             render_playback(title_area, status_area, &mut frame, colors, &jukebox);
-
-            render_shortcuts(
-                play_shortcuts_area,
-                app_shortcuts_area,
-                &mut frame,
-                colors,
-                jukebox.volume(),
-                &logs,
-            );
+            render_play_shortcuts(play_shortcuts_area, &mut frame, colors, jukebox.volume());
+            render_app_shortcuts(app_shortcuts_area, &mut frame, colors, &logs);
         }
     }
 }
@@ -763,19 +757,9 @@ fn render_playback(
     frame.render(status_area, TextOptions::span_center_top());
 }
 
-fn render_shortcuts(
-    play_area: Rect,
-    app_area: Rect,
-    frame: &mut Frame,
-    colors: &Colors,
-    volume: f32,
-    logs: &Logs,
-) {
-    let key_color = colors.primary;
-    let name_color = colors.normal;
+fn render_play_shortcuts(area: Rect, frame: &mut Frame, colors: &Colors, volume: f32) {
     let gap = 1;
 
-    // Shortcuts for playback
     for (key, name, gap) in [
         ("^￪", "Play/Pause", gap),
         ("^⇄", "Next/Prev", gap),
@@ -783,17 +767,24 @@ fn render_shortcuts(
         ("⎇⇄", "Seek", gap),
         ("⎇⇵", "Volume", 0),
     ] {
-        frame.push_fmt(Sgr::Fg(key_color));
+        frame.push_fmt(Sgr::Fg(colors.primary));
         frame.push_str(key);
-        frame.push_fmt(Sgr::Fg(name_color));
+        frame.push_fmt(Sgr::Fg(colors.normal));
         frame.push_ch(' ');
         frame.push_str(name);
         frame.push_ch_repeat(' ', gap);
     }
-    frame.push_fmt(format_args!(" {}%", (volume * 100.0).round() as u8));
-    frame.render(play_area, TextOptions::span_center_top());
 
-    // Shortcuts for app
+    frame.push_fmt(format_args!(" {}%", (volume * 100.0).round() as u8));
+    frame.push_fmt(Sgr::reset_fg());
+    frame.render(area, TextOptions::span_center_top());
+}
+
+fn render_app_shortcuts(area: Rect, frame: &mut Frame, colors: &Colors, logs: &Logs) {
+    let key_color = colors.primary;
+    let name_color = colors.normal;
+    let gap = 1;
+
     for (key, name, gap) in [
         ("Esc", "Quit", gap),
         ("(⇧)Tab", "Navigate", gap),
@@ -821,7 +812,7 @@ fn render_shortcuts(
     }
 
     frame.push_fmt(Sgr::reset_fg());
-    frame.render(app_area, TextOptions::span_center_top());
+    frame.render(area, TextOptions::span_center_top());
 }
 
 fn update_app(
