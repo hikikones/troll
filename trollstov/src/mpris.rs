@@ -44,8 +44,10 @@ impl MediaControls {
     }
 
     fn run(commands: CommandsSender, events: EventsReceiver) -> zbus::Result<()> {
-        const BUS_NAME: WellKnownName =
-            WellKnownName::from_static_str_unchecked("org.mpris.MediaPlayer2.bevystov");
+        const BUS_NAME: WellKnownName = WellKnownName::from_static_str_unchecked(utils::concat!(
+            "org.mpris.MediaPlayer2.",
+            crate::APP_NAME
+        ));
         const BUS_PROPERTIES_IFACE: InterfaceName =
             InterfaceName::from_static_str_unchecked("org.freedesktop.DBus.Properties");
         const MPRIS_OBJECT_PATH: ObjectPath =
@@ -230,12 +232,12 @@ impl MprisRoot {
 
     #[zbus(property)]
     fn identity(&self) -> &str {
-        "bevystov"
+        crate::APP_NAME
     }
 
     #[zbus(property)]
     fn desktop_entry(&self) -> &str {
-        "bevystov"
+        crate::APP_NAME
     }
 
     #[zbus(property)]
