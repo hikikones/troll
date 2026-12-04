@@ -73,6 +73,7 @@ impl Database {
         Ok(db)
     }
 
+    #[cfg(debug_assertions)]
     fn open_in_memory() -> DatabaseResult<Self> {
         let db = Self::new(Sqlite::open_in_memory()?);
         db.migrate()?;
